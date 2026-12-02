@@ -1,0 +1,132 @@
+:host {
+  display: block;
+}
+
+.access-page {
+  min-height: 100vh;
+  padding: clamp(var(--spacing-3xl), 8vw, var(--spacing-xl));
+  background: var(--color-background);
+  color: var(--color-text-dark);
+}
+
+.container {
+  max-width: 860px;
+}
+
+.access-header {
+  margin-bottom: var(--spacing-2xl);
+}
+
+.eyebrow {
+  color: var(--color-eyebrow);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(1.9rem, 5vw, 2.75rem);
+  font-weight: 700;
+}
+
+.intro,
+.card-text {
+  color: var(--color-text-muted);
+}
+
+.access-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text-dark);
+  text-decoration: none;
+  box-shadow: 0 8px 24px var(--color-shadow);
+  transition: all var(--transition-normal);
+}
+
+.access-card:hover {
+  border-color: var(--color-primary-light);
+  box-shadow: 0 12px 32px rgb(23 42 58 / 12%);
+  transform: translateY(-2px);
+}
+
+.access-card:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.card-body {
+  padding: var(--spacing-xl);
+}
+
+.module-icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: var(--spacing-lg);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-normal);
+}
+
+.module-icon svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.admin-icon {
+  background: var(--color-primary-lighter);
+  color: var(--color-primary);
+}
+
+.member-icon {
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+.card-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+.card-text {
+  margin-bottom: 1.75rem;
+}
+
+.access-button {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+  font-weight: 600;
+  transition: all var(--transition-normal);
+}
+
+.access-button:hover,
+.access-button:focus-visible {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(49, 46, 129, 0.3);
+}
+
+:host-context(:root[data-bs-theme='dark']) .access-page {
+  background: linear-gradient(135deg, #29265e 0%, var(--color-background) 70%);
+}
+
+:host-context(:root[data-bs-theme='dark']) .access-card:hover {
+  box-shadow: 0 12px 32px rgb(0 0 0 / 35%);
+}
+
+:host-context(:root[data-bs-theme='dark']) .admin-icon,
+:host-context(:root[data-bs-theme='dark']) .member-icon {
+  background: rgb(165 180 252 / 16%);
+  color: var(--color-primary-light);
+}
+
+@media (max-width: 575.98px) {
+  .card-body {
+    padding: var(--spacing-lg);
+  }
+}

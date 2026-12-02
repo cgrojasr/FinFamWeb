@@ -2,6 +2,10 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.5.
 
+## Acceso a los módulos
+
+La pantalla inicial (`/`) permite acceder a Administración (`/admin`) o Usuario (`/usuario`). Las páginas de destino son componentes iniciales; sus funcionalidades se implementarán en historias posteriores.
+
 ## Development server
 
 To start a local development server, run:

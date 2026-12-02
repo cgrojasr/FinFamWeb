@@ -1,0 +1,135 @@
+<div class="register-container">
+  <!-- Botón para abrir modal -->
+  <div class="button-container" *ngIf="showTrigger">
+    <button class="btn btn-primary btn-lg" (click)="openModal()">
+      <i class="bi bi-plus-circle"></i> Nuevo Grupo Familiar
+    </button>
+  </div>
+
+  <!-- Modal Popup -->
+  <div class="modal" [class.show]="isModalOpen()" [style.display]="isModalOpen() ? 'block' : 'none'">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <!-- Modal Header -->
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title">Crear Nuevo Grupo Familiar</h5>
+          <button
+            type="button"
+            class="btn-close"
+            (click)="closeModal()"
+            aria-label="Close"
+            [disabled]="isLoading"
+          ></button>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="modal-body">
+          <!-- Success Alert -->
+          <div
+            class="alert alert-success alert-dismissible fade show"
+            role="alert"
+            *ngIf="showSuccessAlert"
+          >
+            <i class="bi bi-check-circle-fill"></i> {{ successMessage }}
+          </div>
+
+          <!-- Error Alert -->
+          <div
+            class="alert alert-danger alert-dismissible fade show"
+            role="alert"
+            *ngIf="showErrorAlert && errorMessages.length > 0"
+          >
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <div *ngFor="let error of errorMessages">{{ error }}</div>
+          </div>
+
+          <!-- Form -->
+          <form [formGroup]="familyGroupForm" (ngSubmit)="onSubmit()">
+            <!-- Nombre de la Familia -->
+            <div class="mb-3">
+              <label for="name" class="form-label">
+                Nombre de la Familia
+                <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="name"
+                formControlName="name"
+                placeholder="Ingrese el nombre del grupo familiar"
+                [class.is-invalid]="
+                  nameControl?.invalid && (nameControl?.dirty || nameControl?.touched)
+                "
+                [disabled]="isLoading"
+                maxlength="100"
+              />
+              <div class="invalid-feedback" *ngIf="nameControl?.invalid && (nameControl?.dirty || nameControl?.touched)">
+                {{ getNameErrorMessage() }}
+              </div>
+              <small class="form-text text-muted">
+                {{ nameControl?.value?.length || 0 }}/100
+              </small>
+            </div>
+
+            <!-- Descripción -->
+            <div class="mb-3">
+              <label for="description" class="form-label">Descripción (Opcional)</label>
+              <textarea
+                class="form-control"
+                id="description"
+                formControlName="description"
+                placeholder="Ingrese una descripción del grupo familiar"
+                rows="3"
+                [class.is-invalid]="
+                  descriptionControl?.invalid && (descriptionControl?.dirty || descriptionControl?.touched)
+                "
+                [disabled]="isLoading"
+                maxlength="500"
+              ></textarea>
+              <small class="form-text text-muted">
+                {{ descriptionControl?.value?.length || 0 }}/500
+              </small>
+            </div>
+          </form>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="modal-footer border-top">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="closeModal()"
+            [disabled]="isLoading"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="onSubmit()"
+            [disabled]="!isFormValid"
+            [class.disabled]="!isFormValid"
+          >
+            <span *ngIf="!isLoading">Guardar</span>
+            <span *ngIf="isLoading">
+              <span
+                class="spinner-border spinner-border-sm me-2"
+                role="status"
+                aria-hidden="true"
+              ></span>
+              Guardando...
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backdrop -->
+  <div
+    class="modal-backdrop fade"
+    [class.show]="isModalOpen()"
+    [style.display]="isModalOpen() ? 'block' : 'none'"
+  ></div>
+</div>
+

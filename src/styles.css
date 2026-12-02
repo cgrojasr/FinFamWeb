@@ -1,1 +1,171 @@
-/* You can add global styles to this file, and also import other style files */
+/* Color Palette Variables */
+:root {
+  /* Primary Colors */
+  --color-dark: #1E1B4B;         /* Azul marino oscuro */
+  --color-darker: #312E81;       /* Azul oscuro */
+  --color-light: #A5B4FC;        /* Azul claro */
+  --color-lighter: #E0E7FF;      /* Azul muy claro */
+  --color-accent: #F59E0B;       /* Naranja/Amber */
+
+  /* Semantic Colors */
+  --color-primary: #312E81;
+  --color-primary-dark: #1E1B4B;
+  --color-primary-light: #A5B4FC;
+  --color-primary-lighter: #E0E7FF;
+  --color-secondary: #F59E0B;
+
+  /* Neutral Colors */
+  --color-text-dark: #172a3a;
+  --color-text-muted: #4a5d6b;
+  --color-background: #f3f6fa;
+  --color-surface: #fff;
+  --color-heading: #1E1B4B;
+  --color-eyebrow: #312E81;
+  --color-border: #dce5eb;
+  --color-shadow: rgb(23 42 58 / 6%);
+
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 2.5rem;
+  --spacing-3xl: 3rem;
+
+  /* Border Radius */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.85rem;
+  --radius-lg: 1rem;
+
+  /* Transitions */
+  --transition-fast: 150ms ease-in-out;
+  --transition-normal: 250ms ease-in-out;
+}
+
+:root[data-bs-theme="dark"] {
+  --color-text-dark: #f1f3ff;
+  --color-text-muted: #c4c9e6;
+  --color-background: #1E1B4B;
+  --color-surface: #29265e;
+  --color-heading: #f1f3ff;
+  --color-eyebrow: #A5B4FC;
+  --color-border: #7772af;
+  --color-shadow: rgb(0 0 0 / 25%);
+  --bs-body-bg: var(--color-background);
+  --bs-body-color: var(--color-text-dark);
+}
+
+/* Reset & Base Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  color: var(--color-text-dark);
+  background-color: var(--color-background);
+}
+
+/* Global Button Styles */
+.btn {
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: var(--radius-lg);
+  transition: all var(--transition-normal);
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: white;
+}
+
+:root[data-bs-theme="dark"] .btn-primary,
+:root[data-bs-theme="dark"] .theme-toggle {
+  background-color: var(--color-light);
+  border-color: var(--color-light);
+  color: var(--color-dark);
+}
+
+:root[data-bs-theme="dark"] .btn-primary:hover,
+:root[data-bs-theme="dark"] .btn-primary:focus-visible,
+:root[data-bs-theme="dark"] .btn-primary:active,
+:root[data-bs-theme="dark"] .theme-toggle:hover,
+:root[data-bs-theme="dark"] .theme-toggle:focus-visible {
+  background-color: var(--color-lighter);
+  border-color: var(--color-lighter);
+  color: var(--color-dark);
+}
+
+.btn-secondary {
+  background-color: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: white;
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus-visible {
+  background-color: #d97706;
+  border-color: #d97706;
+  color: white;
+}
+
+/* Global Card Styles */
+.card {
+  border-color: var(--color-border);
+  box-shadow: 0 8px 24px var(--color-shadow);
+  transition: all var(--transition-normal);
+}
+
+.card:hover {
+  box-shadow: 0 12px 32px rgb(23 42 58 / 12%);
+}
+
+/* Global Text Styles */
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+.text-primary {
+  color: var(--color-primary);
+}
+
+.text-secondary {
+  color: var(--color-secondary);
+}
+
+/* Background Utilities */
+.bg-primary {
+  background-color: var(--color-primary);
+}
+
+.bg-primary-dark {
+  background-color: var(--color-primary-dark);
+}
+
+.bg-primary-light {
+  background-color: var(--color-primary-light);
+}
+
+.bg-primary-lighter {
+  background-color: var(--color-primary-lighter);
+}
+
+.bg-secondary {
+  background-color: var(--color-secondary);
+}
+
+.bg-accent {
+  background-color: var(--color-accent);
+}

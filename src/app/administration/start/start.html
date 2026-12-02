@@ -1,0 +1,146 @@
+<main class="admin-main">
+  <div class="container-fluid">
+    <!-- Header Section -->
+    <div class="admin-header">
+      <div class="header-content">
+        <h1 class="page-title">Grupos Familiares</h1>
+        <button class="btn btn-dark btn-lg" (click)="registerComponent.openModal()">
+          <i class="bi bi-plus-circle"></i> Nuevo Grupo Familiar
+        </button>
+      </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="filter-section">
+      <div class="row g-3">
+        <!-- Search Input -->
+        <div class="col-12 col-md-6">
+          <div class="search-wrapper">
+            <input
+              type="text"
+              class="form-control search-input"
+              placeholder="Buscar por nombre de familia..."
+              [(ngModel)]="searchTerm"
+              (keyup)="onSearch()"
+            />
+            <i class="bi bi-search search-icon"></i>
+          </div>
+        </div>
+
+        <!-- Sort Dropdown -->
+        <div class="col-12 col-md-6">
+          <select
+            class="form-select sort-select"
+            [(ngModel)]="sortBy"
+            (change)="onSortChange()"
+          >
+            <option value="name">Ordenar por nombre</option>
+            <option value="createdAt">Ordenar por fecha</option>
+            <option value="status">Ordenar por estado</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Groups Grid -->
+    <div class="groups-grid" *ngIf="paginatedGroups.length > 0; else noResults">
+      <div class="row g-4">
+        <div class="col-12 col-md-6 col-lg-4" *ngFor="let group of paginatedGroups">
+          <div class="family-card">
+            <!-- Card Header -->
+            <div class="card-header-custom">
+              <h5 class="card-title">{{ group.name }}</h5>
+              <span class="status-badge" [ngClass]="group.status === 'Activo' ? 'badge-success' : 'badge-danger'">
+                {{ group.status }}
+              </span>
+            </div>
+
+            <!-- Card Body -->
+            <div class="card-body-custom">
+              <p class="card-description">{{ group.description || 'Sin descripción' }}</p>
+
+              <!-- Group Info -->
+              <div class="group-info">
+                <div class="info-item">
+                  <i class="bi bi-people"></i>
+                  <span>{{ getFamiliarCount(group) }} familiares</span>
+                </div>
+                <div class="info-item">
+                  <i class="bi bi-calendar-event"></i>
+                  <span>{{ group.createdAt | date: 'dd/MM/yyyy' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer Actions -->
+            <div class="card-footer-custom">
+              <button class="btn btn-sm btn-action btn-view" (click)="viewGroup(group)" title="Consultar">
+                <i class="bi bi-eye"></i> Consultar
+              </button>
+              <button class="btn btn-sm btn-action btn-edit" (click)="editGroup(group)" title="Editar">
+                <i class="bi bi-pencil"></i> Editar
+              </button>
+              <button
+                class="btn btn-sm btn-action"
+                [ngClass]="group.status === 'Activo' ? 'btn-deactivate' : 'btn-activate'"
+                (click)="toggleStatus(group)"
+                [title]="group.status === 'Activo' ? 'Inactivar' : 'Activar'"
+              >
+                <i [ngClass]="group.status === 'Activo' ? 'bi bi-x-circle' : 'bi bi-check-circle'"></i>
+                {{ group.status === 'Activo' ? 'Inactivar' : 'Activar' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Results Message -->
+    <ng-template #noResults>
+      <div class="no-results">
+        <i class="bi bi-inbox"></i>
+        <h4>No se encontraron grupos familiares</h4>
+        <p>Comienza creando un nuevo grupo familiar</p>
+      </div>
+    </ng-template>
+
+    <!-- Pagination -->
+    <div class="pagination-section" *ngIf="totalPages > 1">
+      <nav aria-label="Pagination Navigation">
+        <ul class="pagination">
+          <li class="page-item" [class.disabled]="currentPage === 1">
+            <button class="page-link" (click)="onPageChange(1)" [disabled]="currentPage === 1">
+              Primera
+            </button>
+          </li>
+          <li class="page-item" [class.disabled]="currentPage === 1">
+            <button class="page-link" (click)="onPageChange(currentPage - 1)" [disabled]="currentPage === 1">
+              Anterior
+            </button>
+          </li>
+
+          <li class="page-item" *ngFor="let page of pageNumbers" [class.active]="page === currentPage">
+            <button class="page-link" (click)="onPageChange(page)">{{ page }}</button>
+          </li>
+
+          <li class="page-item" [class.disabled]="currentPage === totalPages">
+            <button class="page-link" (click)="onPageChange(currentPage + 1)" [disabled]="currentPage === totalPages">
+              Siguiente
+            </button>
+          </li>
+          <li class="page-item" [class.disabled]="currentPage === totalPages">
+            <button class="page-link" (click)="onPageChange(totalPages)" [disabled]="currentPage === totalPages">
+              Última
+            </button>
+          </li>
+        </ul>
+      </nav>
+      <div class="pagination-info">
+        Mostrando {{ (currentPage - 1) * itemsPerPage + 1 }} a {{ Math.min(currentPage * itemsPerPage, filteredGroups.length) }} de {{ filteredGroups.length }} grupos
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Register Modal Component -->
+<app-register #registerComponent [showTrigger]="false" (groupCreated)="onGroupCreated()"></app-register>
