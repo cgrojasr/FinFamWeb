@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { FamilyGroupService, FamilyGroup } from '../group/services/family-group.service';
 import { Register } from '../group/register/register';
 
@@ -19,8 +20,15 @@ export class Start implements OnInit {
   itemsPerPage = 12;
   totalPages = 1;
   Math = Math;
+  pendingStatusChangeGroup: FamilyGroup | null = null;
+  statusChangeSuccessMessage = '';
+  statusChangeErrorMessage = '';
+  isChangingStatus = false;
 
-  constructor(private familyGroupService: FamilyGroupService) {}
+  constructor(
+    private familyGroupService: FamilyGroupService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.loadFamilyGroups();
@@ -91,20 +99,69 @@ export class Start implements OnInit {
   }
 
   viewGroup(group: FamilyGroup): void {
-    console.log('Consultar:', group);
+    if (group.id) {
+      this.router.navigate(['/admin/grupos-familiares', group.id]);
+    }
   }
 
   editGroup(group: FamilyGroup): void {
     console.log('Editar:', group);
   }
 
-  toggleStatus(group: FamilyGroup): void {
-    const newStatus = group.status === 'Activo' ? 'Inactivo' : 'Activo';
-    if (group.id) {
-      this.familyGroupService.updateFamilyGroupStatus(group.id, newStatus).subscribe(() => {
-        this.loadFamilyGroups();
-      });
+  requestStatusChange(group: FamilyGroup): void {
+    this.statusChangeSuccessMessage = '';
+    this.statusChangeErrorMessage = '';
+
+    if (!group.id) {
+      this.statusChangeErrorMessage = 'No se pudo cambiar el estado del grupo familiar.';
+      return;
     }
+
+    this.pendingStatusChangeGroup = group;
+  }
+
+  cancelStatusChange(): void {
+    if (!this.isChangingStatus) {
+      this.pendingStatusChangeGroup = null;
+      this.statusChangeErrorMessage = '';
+    }
+  }
+
+  confirmStatusChange(): void {
+    const group = this.pendingStatusChangeGroup;
+    if (!group?.id || this.isChangingStatus) {
+      return;
+    }
+
+    const newStatus = group.status === 'Activo' ? 'Inactivo' : 'Activo';
+    this.isChangingStatus = true;
+    this.statusChangeErrorMessage = '';
+
+    this.familyGroupService.updateFamilyGroupStatus(group.id, newStatus).subscribe({
+      next: (updatedGroup) => {
+        this.isChangingStatus = false;
+        this.pendingStatusChangeGroup = null;
+        this.statusChangeSuccessMessage =
+          updatedGroup.status === 'Inactivo'
+            ? 'Grupo familiar inactivado correctamente'
+            : 'Grupo familiar activado correctamente';
+      },
+      error: (error: unknown) => {
+        this.isChangingStatus = false;
+        this.statusChangeErrorMessage = this.getStatusChangeErrorMessage(error);
+      },
+    });
+  }
+
+  private getStatusChangeErrorMessage(error: unknown): string {
+    if (typeof error === 'object' && error !== null && 'message' in error) {
+      const message = error.message;
+      if (typeof message === 'string' && message.trim()) {
+        return message;
+      }
+    }
+
+    return 'No se pudo cambiar el estado del grupo familiar. Inténtalo nuevamente.';
   }
 
   getFamiliarCount(group: FamilyGroup): number {

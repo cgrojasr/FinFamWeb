@@ -1,0 +1,259 @@
+<main class="detail-main">
+  <div class="container-lg">
+    <!-- Error Message -->
+    <div class="alert alert-danger alert-dismissible fade show" role="alert" *ngIf="errorMessage">
+      {{ errorMessage }}
+      <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-container" *ngIf="isLoading">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+      <p class="mt-3">Cargando información del grupo familiar...</p>
+    </div>
+
+    <!-- Detail Content -->
+    <div class="detail-container" *ngIf="!isLoading && familyGroup">
+      <!-- Header -->
+      <div class="detail-header">
+        <h1 class="page-title">{{ isEditMode ? 'Editar Grupo Familiar' : 'Detalle del Grupo Familiar' }}</h1>
+        <button class="btn btn-secondary btn-lg" (click)="goBack()" *ngIf="!isEditMode">
+          <i class="bi bi-arrow-left"></i> Volver
+        </button>
+      </div>
+
+      <!-- Edit Mode -->
+      <div *ngIf="isEditMode" [formGroup]="editForm">
+        <div class="info-section">
+          <h2 class="section-title">Información General</h2>
+          <div class="row g-4">
+            <!-- Family Name Field -->
+            <div class="col-12 col-md-6">
+              <div class="form-group">
+                <label for="nameInput" class="form-label">Nombre de la Familia <span class="required">*</span></label>
+                <input 
+                  id="nameInput"
+                  type="text" 
+                  class="form-control" 
+                  [class.is-invalid]="fieldErrors['name']?.length > 0"
+                  formControlName="name"
+                  placeholder="Ingrese el nombre de la familia"
+                />
+                <div class="invalid-feedback" *ngIf="fieldErrors['name']?.length > 0">
+                  <div *ngFor="let error of fieldErrors['name']">{{ error }}</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Status Field (Read-only) -->
+            <div class="col-12 col-md-6">
+              <div class="form-group">
+                <label class="form-label">Estado</label>
+                <div class="readonly-field">
+                  <span class="status-badge" [ngClass]="getStatusClass(familyGroup.status)">
+                    {{ familyGroup.status }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Description Field -->
+            <div class="col-12">
+              <div class="form-group">
+                <label for="descriptionInput" class="form-label">Descripción</label>
+                <textarea 
+                  id="descriptionInput"
+                  class="form-control" 
+                  formControlName="description"
+                  placeholder="Ingrese una descripción (opcional)"
+                  rows="4"
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- Creation Date (Read-only) -->
+            <div class="col-12 col-md-6">
+              <div class="form-group">
+                <label class="form-label">Fecha de Registro</label>
+                <div class="readonly-field">
+                  {{ familyGroup.createdAt | date: 'dd/MM/yyyy' }}
+                </div>
+              </div>
+            </div>
+
+            <!-- ID (Read-only) -->
+            <div class="col-12 col-md-6">
+              <div class="form-group">
+                <label class="form-label">Identificador</label>
+                <div class="readonly-field">
+                  {{ familyGroup.id }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Family Members Section (Display only during edit) -->
+        <div class="members-section">
+          <h2 class="section-title">Familiares Asociados</h2>
+
+          <!-- Members Table or Empty Message -->
+          <div *ngIf="familyMembers.length > 0; else noMembers">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-header">
+                  <tr>
+                    <th>Nombre Completo</th>
+                    <th>Parentesco</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let member of familyMembers">
+                    <td>{{ member.fullName }}</td>
+                    <td>{{ member.relationship }}</td>
+                    <td>
+                      <span class="status-badge" [ngClass]="getStatusClass(member.status)">
+                        {{ member.status }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <ng-template #noMembers>
+            <div class="empty-state">
+              <i class="bi bi-people-fill"></i>
+              <p>No existen familiares asociados a este grupo familiar</p>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Action Buttons for Edit Mode -->
+        <div class="action-buttons">
+          <button 
+            type="button"
+            class="btn btn-primary btn-lg" 
+            (click)="validateAndSave()"
+            [disabled]="isSaving"
+          >
+            <i class="bi bi-check-circle"></i> {{ isSaving ? 'Guardando...' : 'Guardar' }}
+          </button>
+          <button 
+            type="button"
+            class="btn btn-secondary btn-lg" 
+            (click)="cancelEdit()"
+            [disabled]="isSaving"
+          >
+            <i class="bi bi-x-circle"></i> Cancelar
+          </button>
+        </div>
+      </div>
+
+      <!-- View Mode -->
+      <div *ngIf="!isEditMode">
+        <!-- General Information Section -->
+        <div class="info-section">
+          <h2 class="section-title">Información General</h2>
+          <div class="row g-4">
+            <!-- Family Name -->
+            <div class="col-12 col-md-6">
+              <div class="info-field">
+                <label class="field-label">Nombre de la Familia:</label>
+                <div class="field-value">{{ familyGroup.name }}</div>
+              </div>
+            </div>
+
+            <!-- Status -->
+            <div class="col-12 col-md-6">
+              <div class="info-field">
+                <label class="field-label">Estado:</label>
+                <span class="status-badge" [ngClass]="getStatusClass(familyGroup.status)">
+                  {{ familyGroup.status }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="col-12">
+              <div class="info-field">
+                <label class="field-label">Descripción:</label>
+                <div class="field-value">{{ familyGroup.description || 'Sin descripción' }}</div>
+              </div>
+            </div>
+
+            <!-- Creation Date -->
+            <div class="col-12 col-md-6">
+              <div class="info-field">
+                <label class="field-label">Fecha de Registro:</label>
+                <div class="field-value">{{ familyGroup.createdAt | date: 'dd/MM/yyyy' }}</div>
+              </div>
+            </div>
+
+            <!-- Total Members -->
+            <div class="col-12 col-md-6">
+              <div class="info-field">
+                <label class="field-label">Total de Familiares:</label>
+                <div class="field-value">{{ familyMembers.length }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Family Members Section -->
+        <div class="members-section">
+          <h2 class="section-title">Familiares Asociados</h2>
+
+          <!-- Members Table or Empty Message -->
+          <div *ngIf="familyMembers.length > 0; else noMembers">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-header">
+                  <tr>
+                    <th>Nombre Completo</th>
+                    <th>Parentesco</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let member of familyMembers">
+                    <td>{{ member.fullName }}</td>
+                    <td>{{ member.relationship }}</td>
+                    <td>
+                      <span class="status-badge" [ngClass]="getStatusClass(member.status)">
+                        {{ member.status }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <ng-template #noMembers>
+            <div class="empty-state">
+              <i class="bi bi-people-fill"></i>
+              <p>No existen familiares asociados a este grupo familiar</p>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Action Buttons for View Mode -->
+        <div class="action-buttons">
+          <button class="btn btn-primary btn-lg" (click)="enterEditMode()">
+            <i class="bi bi-pencil-square"></i> Editar
+          </button>
+          <button class="btn btn-secondary btn-lg" (click)="goBack()">
+            <i class="bi bi-arrow-left"></i> Volver
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, BehaviorSubject } from 'rxjs';
+import { Observable, BehaviorSubject, of } from 'rxjs';
 
 export interface FamilyGroup {
   id?: string;
@@ -7,6 +7,14 @@ export interface FamilyGroup {
   description?: string;
   status: 'Activo' | 'Inactivo';
   createdAt?: Date;
+}
+
+export interface FamilyMember {
+  id?: string;
+  familyGroupId?: string;
+  fullName: string;
+  relationship: string;
+  status: 'Activo' | 'Inactivo';
 }
 
 @Injectable({
@@ -38,12 +46,87 @@ export class FamilyGroupService {
     },
   ];
 
+  private mockMembers: { [key: string]: FamilyMember[] } = {
+    '1': [
+      {
+        id: '1-1',
+        familyGroupId: '1',
+        fullName: 'Carlos García',
+        relationship: 'Padre',
+        status: 'Activo',
+      },
+      {
+        id: '1-2',
+        familyGroupId: '1',
+        fullName: 'Rosa García',
+        relationship: 'Madre',
+        status: 'Activo',
+      },
+      {
+        id: '1-3',
+        familyGroupId: '1',
+        fullName: 'Juan García',
+        relationship: 'Hijo',
+        status: 'Activo',
+      },
+    ],
+    '2': [
+      {
+        id: '2-1',
+        familyGroupId: '2',
+        fullName: 'Juan Rodríguez',
+        relationship: 'Padre',
+        status: 'Activo',
+      },
+      {
+        id: '2-2',
+        familyGroupId: '2',
+        fullName: 'María García',
+        relationship: 'Madre',
+        status: 'Activo',
+      },
+      {
+        id: '2-3',
+        familyGroupId: '2',
+        fullName: 'Ana Rodríguez',
+        relationship: 'Hija',
+        status: 'Activo',
+      },
+      {
+        id: '2-4',
+        familyGroupId: '2',
+        fullName: 'Luis Rodríguez',
+        relationship: 'Hijo',
+        status: 'Activo',
+      },
+    ],
+    '3': [],
+  };
+
   constructor() {
     this.familyGroups.next(this.mockData);
   }
 
   getFamilyGroups(): Observable<FamilyGroup[]> {
     return this.familyGroups.asObservable();
+  }
+
+  getFamilyGroupById(id: string): Observable<FamilyGroup> {
+    return new Observable((observer) => {
+      const group = this.mockData.find((g) => g.id === id);
+      if (group) {
+        observer.next(group);
+        observer.complete();
+      } else {
+        observer.error({
+          message: 'Grupo familiar no encontrado',
+        });
+      }
+    });
+  }
+
+  getFamilyMembers(groupId: string): Observable<FamilyMember[]> {
+    return of(this.mockMembers[groupId] || []);
   }
 
   createFamilyGroup(group: FamilyGroup): Observable<FamilyGroup> {
@@ -68,6 +151,7 @@ export class FamilyGroupService {
       };
 
       this.mockData.push(newGroup);
+      this.mockMembers[newGroup.id!] = [];
       this.familyGroups.next([...this.mockData]);
 
       observer.next(newGroup);
@@ -94,7 +178,44 @@ export class FamilyGroupService {
     });
   }
 
-  validateFamilyGroupName(name: string): {
+  updateFamilyGroup(id: string, group: Partial<FamilyGroup>): Observable<FamilyGroup> {
+    return new Observable((observer) => {
+      const existingGroup = this.mockData.find((g) => g.id === id);
+
+      if (!existingGroup) {
+        observer.error({
+          message: 'Grupo familiar no encontrado',
+        });
+        return;
+      }
+
+      if (group.name) {
+        const duplicateGroup = this.mockData.find(
+          (g) => g.id !== id && g.name.toLowerCase() === group.name!.toLowerCase()
+        );
+
+        if (duplicateGroup) {
+          observer.error({
+            message: 'Ya existe un grupo familiar con ese nombre',
+          });
+          return;
+        }
+
+        existingGroup.name = group.name;
+      }
+
+      if (group.description !== undefined) {
+        existingGroup.description = group.description;
+      }
+
+      this.familyGroups.next([...this.mockData]);
+
+      observer.next(existingGroup);
+      observer.complete();
+    });
+  }
+
+  validateFamilyGroupName(name: string, excludeId?: string): {
     isValid: boolean;
     errors: string[];
   } {
@@ -114,7 +235,7 @@ export class FamilyGroupService {
     }
 
     const existingGroup = this.mockData.find(
-      (g) => g.name.toLowerCase() === name.toLowerCase()
+      (g) => (!excludeId || g.id !== excludeId) && g.name.toLowerCase() === name.toLowerCase()
     );
 
     if (existingGroup) {

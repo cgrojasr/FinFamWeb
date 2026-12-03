@@ -10,6 +10,16 @@
       </div>
     </div>
 
+    <div class="alert alert-success status-change-success" role="status" *ngIf="statusChangeSuccessMessage">
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+      {{ statusChangeSuccessMessage }}
+    </div>
+
+    <div class="alert alert-danger status-change-error" role="alert" *ngIf="statusChangeErrorMessage && !pendingStatusChangeGroup">
+      <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+      {{ statusChangeErrorMessage }}
+    </div>
+
     <!-- Search and Filter Section -->
     <div class="filter-section">
       <div class="row g-3">
@@ -77,13 +87,11 @@
               <button class="btn btn-sm btn-action btn-view" (click)="viewGroup(group)" title="Consultar">
                 <i class="bi bi-eye"></i> Consultar
               </button>
-              <button class="btn btn-sm btn-action btn-edit" (click)="editGroup(group)" title="Editar">
-                <i class="bi bi-pencil"></i> Editar
-              </button>
               <button
                 class="btn btn-sm btn-action"
                 [ngClass]="group.status === 'Activo' ? 'btn-deactivate' : 'btn-activate'"
-                (click)="toggleStatus(group)"
+                (click)="requestStatusChange(group)"
+                [disabled]="isChangingStatus"
                 [title]="group.status === 'Activo' ? 'Inactivar' : 'Activar'"
               >
                 <i [ngClass]="group.status === 'Activo' ? 'bi bi-x-circle' : 'bi bi-check-circle'"></i>
@@ -144,3 +152,70 @@
 
 <!-- Register Modal Component -->
 <app-register #registerComponent [showTrigger]="false" (groupCreated)="onGroupCreated()"></app-register>
+
+<ng-container *ngIf="pendingStatusChangeGroup">
+  <div
+    class="modal fade show d-block"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="status-confirmation-title"
+    aria-describedby="status-confirmation-description"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="status-confirmation-title">Confirmar operación</h2>
+          <button
+            type="button"
+            class="btn-close"
+            aria-label="Cerrar"
+            (click)="cancelStatusChange()"
+            [disabled]="isChangingStatus"
+          ></button>
+        </div>
+
+        <div class="modal-body">
+          <p id="status-confirmation-description">
+            ¿Desea
+            <strong>{{ pendingStatusChangeGroup.status === 'Activo' ? 'inactivar' : 'activar' }}</strong>
+            el grupo familiar "{{ pendingStatusChangeGroup.name }}"?
+          </p>
+          <p *ngIf="pendingStatusChangeGroup.status === 'Activo'">
+            Esta acción no eliminará la información registrada.
+          </p>
+          <p *ngIf="pendingStatusChangeGroup.status === 'Inactivo'">
+            El grupo familiar volverá a estar disponible.
+          </p>
+          <div class="alert alert-danger" role="alert" *ngIf="statusChangeErrorMessage">
+            {{ statusChangeErrorMessage }}
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="cancelStatusChange()"
+            [disabled]="isChangingStatus"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="confirmStatusChange()"
+            [disabled]="isChangingStatus"
+          >
+            <span *ngIf="!isChangingStatus">Confirmar</span>
+            <span *ngIf="isChangingStatus">
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Actualizando...
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+</ng-container>

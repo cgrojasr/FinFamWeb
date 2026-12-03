@@ -51,6 +51,33 @@ describe('FamilyGroupService', () => {
     });
   });
 
+  describe('updateFamilyGroupStatus', () => {
+    it('changes status without changing the creation date or associated members', async () => {
+      const originalGroup = await firstValueFrom(service.getFamilyGroups());
+      const group = originalGroup.find((item) => item.id === '1')!;
+      const createdAt = group.createdAt;
+      const members = await firstValueFrom(service.getFamilyMembers('1'));
+
+      const updatedGroup = await firstValueFrom(
+        service.updateFamilyGroupStatus('1', 'Inactivo')
+      );
+
+      expect(updatedGroup.status).toBe('Inactivo');
+      expect(updatedGroup.createdAt).toBe(createdAt);
+      expect(await firstValueFrom(service.getFamilyMembers('1'))).toEqual(members);
+    });
+
+    it('does not modify any group when the requested id does not exist', async () => {
+      const groupsBeforeUpdate = await firstValueFrom(service.getFamilyGroups());
+
+      await expect(
+        firstValueFrom(service.updateFamilyGroupStatus('missing', 'Inactivo'))
+      ).rejects.toMatchObject({ message: 'Grupo familiar no encontrado' });
+
+      expect(await firstValueFrom(service.getFamilyGroups())).toEqual(groupsBeforeUpdate);
+    });
+  });
+
   describe('validateFamilyGroupName', () => {
     it('should validate required name', () => {
       const result = service.validateFamilyGroupName('');
