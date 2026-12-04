@@ -1,16 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FamilyGroupService, FamilyGroup, FamilyMember } from '../services/family-group.service';
+import { MembersRegister } from '../../members/members';
 
 @Component({
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, MembersRegister],
   selector: 'app-group-details',
   styleUrl: './details.css',
   templateUrl: './details.html',
 })
 export class GroupDetails implements OnInit {
+  @ViewChild(MembersRegister) membersRegister!: MembersRegister;
+
   familyGroup: FamilyGroup | null = null;
   familyMembers: FamilyMember[] = [];
   isLoading = true;
@@ -155,6 +158,10 @@ export class GroupDetails implements OnInit {
     }
   }
 
+  onMemberAdded(newMember: FamilyMember): void {
+    this.familyMembers.push(newMember);
+  }
+
   goBack(): void {
     this.router.navigate(['/admin']);
   }
@@ -163,3 +170,4 @@ export class GroupDetails implements OnInit {
     return status === 'Activo' ? 'badge-success' : 'badge-danger';
   }
 }
+

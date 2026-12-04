@@ -95,12 +95,18 @@
           </div>
         </div>
 
-        <!-- Family Members Section (Display only during edit) -->
+        <!-- Family Members Section (Edit Mode) -->
         <div class="members-section">
-          <h2 class="section-title">Familiares Asociados</h2>
+          <div class="section-header">
+            <h2 class="section-title">Familiares Asociados</h2>
+            <app-members-register 
+              [familyGroupId]="familyGroup!.id || null"
+              (memberAdded)="onMemberAdded($event)"
+            ></app-members-register>
+          </div>
 
           <!-- Members Table or Empty Message -->
-          <div *ngIf="familyMembers.length > 0; else noMembers">
+          <div *ngIf="familyMembers.length > 0; else noMembersEdit">
             <div class="table-responsive">
               <table class="table table-hover">
                 <thead class="table-header">
@@ -126,7 +132,7 @@
           </div>
 
           <!-- Empty State -->
-          <ng-template #noMembers>
+          <ng-template #noMembersEdit>
             <div class="empty-state">
               <i class="bi bi-people-fill"></i>
               <p>No existen familiares asociados a este grupo familiar</p>
@@ -207,7 +213,9 @@
 
         <!-- Family Members Section -->
         <div class="members-section">
-          <h2 class="section-title">Familiares Asociados</h2>
+          <div class="section-header">
+            <h2 class="section-title">Familiares Asociados</h2>
+          </div>
 
           <!-- Members Table or Empty Message -->
           <div *ngIf="familyMembers.length > 0; else noMembers">

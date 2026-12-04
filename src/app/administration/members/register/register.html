@@ -1,0 +1,88 @@
+<button class="btn btn-primary" (click)="openModal()">
+  <i class="bi bi-plus-circle"></i> Agregar Familiar
+</button>
+
+<!-- Register Modal -->
+<ng-template #registerModal let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">Agregar Familiar</h5>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="closeModal()"
+    ></button>
+  </div>
+
+  <form [formGroup]="registerForm" (ngSubmit)="saveMember()">
+    <div class="modal-body">
+      <!-- Nombre Field -->
+      <div class="form-group mb-3">
+        <label for="nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
+        <input
+          type="text"
+          class="form-control"
+          id="nombre"
+          formControlName="nombre"
+          placeholder="Ingrese el nombre del familiar"
+          [class.is-invalid]="
+            fieldErrors['nombre'] && registerForm.get('nombre')?.touched
+          "
+        />
+        <div
+          class="invalid-feedback"
+          *ngIf="fieldErrors['nombre'] && registerForm.get('nombre')?.touched"
+        >
+          <div *ngFor="let error of fieldErrors['nombre']">{{ error }}</div>
+        </div>
+      </div>
+
+      <!-- Parentesco Field -->
+      <div class="form-group mb-3">
+        <label for="parentesco" class="form-label">Parentesco <span class="text-danger">*</span></label>
+        <select
+          class="form-select"
+          id="parentesco"
+          formControlName="parentesco"
+          [class.is-invalid]="
+            fieldErrors['parentesco'] && registerForm.get('parentesco')?.touched
+          "
+        >
+          <option value="" disabled>Seleccione un parentesco</option>
+          <option *ngFor="let option of relationshipOptions" [value]="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+        <div
+          class="invalid-feedback"
+          *ngIf="fieldErrors['parentesco'] && registerForm.get('parentesco')?.touched"
+        >
+          <div *ngFor="let error of fieldErrors['parentesco']">{{ error }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="closeModal()"
+        [disabled]="isLoading"
+      >
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="isLoading"
+      >
+        <span *ngIf="!isLoading">Guardar</span>
+        <span *ngIf="isLoading">
+          <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+          Guardando...
+        </span>
+      </button>
+    </div>
+  </form>
+</ng-template>
+

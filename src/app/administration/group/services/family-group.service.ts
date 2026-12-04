@@ -244,4 +244,34 @@ export class FamilyGroupService {
 
     return { isValid: errors.length === 0, errors };
   }
+
+  addFamilyMember(groupId: string, member: Partial<FamilyMember>): Observable<FamilyMember> {
+    return new Observable((observer) => {
+      const group = this.mockData.find((g) => g.id === groupId);
+
+      if (!group) {
+        observer.error({
+          message: 'Grupo familiar no encontrado',
+        });
+        return;
+      }
+
+      const newMember: FamilyMember = {
+        id: `${groupId}-${Date.now()}`,
+        familyGroupId: groupId,
+        fullName: member.fullName || '',
+        relationship: member.relationship || '',
+        status: member.status || 'Activo',
+      };
+
+      if (!this.mockMembers[groupId]) {
+        this.mockMembers[groupId] = [];
+      }
+
+      this.mockMembers[groupId].push(newMember);
+
+      observer.next(newMember);
+      observer.complete();
+    });
+  }
 }

@@ -1,1 +1,92 @@
-<p>members works!</p>
+<!-- Button to Add Family Member -->
+<button class="btn btn-primary btn-sm" (click)="openModal()" *ngIf="familyGroupId">
+  <i class="bi bi-plus-circle"></i> Agregar Familiar
+</button>
+
+<!-- Modal for Registering Family Member -->
+<ng-container *ngIf="isOpen">
+  <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="member-modal-title">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="member-modal-title">Agregar Familiar</h2>
+          <button
+            type="button"
+            class="btn-close"
+            aria-label="Cerrar"
+            (click)="closeModal()"
+            [disabled]="isSaving"
+          ></button>
+        </div>
+
+        <div class="modal-body" [formGroup]="registerForm">
+          <!-- Error Message -->
+          <div class="alert alert-danger" role="alert" *ngIf="errorMessage">
+            {{ errorMessage }}
+          </div>
+
+          <!-- Full Name Field -->
+          <div class="mb-3">
+            <label for="memberName" class="form-label">Nombre <span class="text-danger">*</span></label>
+            <input
+              id="memberName"
+              type="text"
+              class="form-control"
+              [class.is-invalid]="fieldErrors['fullName']?.length > 0"
+              formControlName="fullName"
+              placeholder="Ingrese el nombre del familiar"
+              [disabled]="isSaving"
+            />
+            <div class="invalid-feedback d-block" *ngIf="fieldErrors['fullName']?.length > 0">
+              <div *ngFor="let error of fieldErrors['fullName']">{{ error }}</div>
+            </div>
+          </div>
+
+          <!-- Relationship Field -->
+          <div class="mb-3">
+            <label for="memberRelationship" class="form-label">Parentesco <span class="text-danger">*</span></label>
+            <select
+              id="memberRelationship"
+              class="form-select"
+              [class.is-invalid]="fieldErrors['relationship']?.length > 0"
+              formControlName="relationship"
+              [disabled]="isSaving"
+            >
+              <option value="">Seleccione un parentesco</option>
+              <option *ngFor="let option of relationshipOptions" [value]="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+            <div class="invalid-feedback d-block" *ngIf="fieldErrors['relationship']?.length > 0">
+              <div *ngFor="let error of fieldErrors['relationship']">{{ error }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="closeModal()"
+            [disabled]="isSaving"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="validateAndSave()"
+            [disabled]="isSaving"
+          >
+            <span *ngIf="!isSaving">Guardar</span>
+            <span *ngIf="isSaving">
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              Guardando...
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade show"></div>
+</ng-container>
