@@ -159,7 +159,7 @@ export class GroupDetails implements OnInit {
   }
 
   onMemberAdded(newMember: FamilyMember): void {
-    this.familyMembers.push(newMember);
+    this.loadFamilyMembers(this.familyGroup?.id || '');
   }
 
   goBack(): void {
