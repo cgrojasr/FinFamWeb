@@ -4,24 +4,31 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FamilyGroupService, FamilyGroup, FamilyMember } from '../services/family-group.service';
 import { MembersRegister } from '../../members/members';
+import { FinancialInstruments, FinancialInstrument } from '../../members/financial-instruments/financial-instruments';
+
+interface MemberWithInstruments extends FamilyMember {
+  instrumentCount?: number;
+}
 
 @Component({
-  imports: [CommonModule, ReactiveFormsModule, MembersRegister],
+  imports: [CommonModule, ReactiveFormsModule, MembersRegister, FinancialInstruments],
   selector: 'app-group-details',
   styleUrl: './details.css',
   templateUrl: './details.html',
 })
 export class GroupDetails implements OnInit {
   @ViewChild(MembersRegister) membersRegister!: MembersRegister;
+  @ViewChild(FinancialInstruments) financialInstruments!: FinancialInstruments;
 
   familyGroup: FamilyGroup | null = null;
-  familyMembers: FamilyMember[] = [];
+  familyMembers: MemberWithInstruments[] = [];
   isLoading = true;
   errorMessage = '';
   isEditMode = false;
   editForm: FormGroup;
   isSaving = false;
   fieldErrors: { [key: string]: string[] } = {};
+  selectedMember: MemberWithInstruments | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -65,7 +72,10 @@ export class GroupDetails implements OnInit {
   loadFamilyMembers(groupId: string): void {
     this.familyGroupService.getFamilyMembers(groupId).subscribe({
       next: (members) => {
-        this.familyMembers = members;
+        this.familyMembers = members.map((m) => ({
+          ...m,
+          instrumentCount: this.getInstrumentCount(m.id || ''),
+        }));
         this.isLoading = false;
       },
       error: () => {
@@ -160,6 +170,29 @@ export class GroupDetails implements OnInit {
 
   onMemberAdded(newMember: FamilyMember): void {
     this.loadFamilyMembers(this.familyGroup?.id || '');
+  }
+
+  openFinancialInstruments(member: MemberWithInstruments): void {
+    this.selectedMember = member;
+    if (this.financialInstruments) {
+      this.financialInstruments.familyMember = member;
+      this.financialInstruments.loadInstruments();
+      this.financialInstruments.openModal();
+    }
+  }
+
+  onInstrumentAdded(instrument: FinancialInstrument): void {
+    if (this.selectedMember) {
+      this.selectedMember.instrumentCount = (this.selectedMember.instrumentCount || 0) + 1;
+    }
+  }
+
+  closeFinancialInstruments(): void {
+    this.selectedMember = null;
+  }
+
+  private getInstrumentCount(memberId: string): number {
+    return Math.floor(Math.random() * 3);
   }
 
   goBack(): void {

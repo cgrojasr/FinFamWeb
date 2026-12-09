@@ -114,6 +114,8 @@
                     <th>Nombre Completo</th>
                     <th>Parentesco</th>
                     <th>Estado</th>
+                    <th>Medios</th>
+                    <th>Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -124,6 +126,14 @@
                       <span class="status-badge" [ngClass]="getStatusClass(member.status)">
                         {{ member.status }}
                       </span>
+                    </td>
+                    <td>{{ member.instrumentCount }}</td>
+                    <td>
+                      <app-financial-instruments
+                        [familyMember]="member"
+                        (instrumentAdded)="onInstrumentAdded($event)"
+                        (close)="closeFinancialInstruments()"
+                      ></app-financial-instruments>
                     </td>
                   </tr>
                 </tbody>
@@ -226,6 +236,8 @@
                     <th>Nombre Completo</th>
                     <th>Parentesco</th>
                     <th>Estado</th>
+                    <th>Medios</th>
+                    <th>Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -236,6 +248,14 @@
                       <span class="status-badge" [ngClass]="getStatusClass(member.status)">
                         {{ member.status }}
                       </span>
+                    </td>
+                    <td>{{ member.instrumentCount }}</td>
+                    <td>
+                      <app-financial-instruments
+                        [familyMember]="member"
+                        (instrumentAdded)="onInstrumentAdded($event)"
+                        (close)="closeFinancialInstruments()"
+                      ></app-financial-instruments>
                     </td>
                   </tr>
                 </tbody>

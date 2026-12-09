@@ -1,0 +1,156 @@
+<ng-template #financialInstrumentsModal let-modal>
+  <div class="modal-header">
+    <h1 class="modal-title fs-5">
+      MEDIOS FINANCIEROS - {{ familyMember?.fullName | uppercase }}
+    </h1>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Close"
+      (click)="closeModal()"
+    ></button>
+  </div>
+
+  <!-- Modal Body - List View -->
+  <div class="modal-body" *ngIf="!showAddForm">
+    <!-- Action Button -->
+    <div class="mb-3 text-end">
+      <button type="button" class="btn btn-primary" (click)="openAddForm()">
+        <i class="fa-solid fa-plus"></i> Agregar Medio Financiero
+      </button>
+    </div>
+
+    <!-- Instruments Table -->
+    <div class="table-responsive" *ngIf="instrumentos.length > 0; else noInstruments">
+      <table class="table table-hover">
+        <thead class="table-header">
+          <tr>
+            <th>Nombre del Medio</th>
+            <th>Tipo</th>
+            <th>Día de Cierre</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let instrumento of instrumentos">
+            <td>{{ instrumento.nombreMedio }}</td>
+            <td>{{ getInstrumentTypeLabel(instrumento.tipo) }}</td>
+            <td>{{ getDiaCierreDisplay(instrumento) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Empty State -->
+    <ng-template #noInstruments>
+      <div class="empty-state text-center py-5">
+        <i class="fa-solid fa-wallet fa-3x text-muted mb-3"></i>
+        <p class="text-muted">No existen medios financieros asociados a este familiar</p>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- Modal Body - Add Form -->
+  <form [formGroup]="instrumentForm" *ngIf="showAddForm">
+    <div class="modal-body">
+      <!-- Nombre del Medio Financiero -->
+      <div class="form-group mb-3">
+        <label for="nombreMedio" class="form-label">
+          Nombre del Medio Financiero <span class="text-danger">*</span>
+        </label>
+        <input
+          id="nombreMedio"
+          type="text"
+          class="form-control"
+          [class.is-invalid]="formErrors['nombreMedio']?.length > 0"
+          formControlName="nombreMedio"
+          placeholder="Ingrese el nombre del medio financiero"
+        />
+        <div class="invalid-feedback" *ngIf="formErrors['nombreMedio']?.length > 0">
+          <div *ngFor="let error of formErrors['nombreMedio']">{{ error }}</div>
+        </div>
+      </div>
+
+      <!-- Tipo de Medio Financiero -->
+      <div class="form-group mb-3">
+        <label for="tipo" class="form-label">
+          Tipo de Medio Financiero <span class="text-danger">*</span>
+        </label>
+        <select
+          id="tipo"
+          class="form-select"
+          [class.is-invalid]="formErrors['tipo']?.length > 0"
+          formControlName="tipo"
+        >
+          <option value="">Seleccione...</option>
+          <option *ngFor="let type of instrumentTypes" [value]="type.value">
+            {{ type.label }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="formErrors['tipo']?.length > 0">
+          <div *ngFor="let error of formErrors['tipo']">{{ error }}</div>
+        </div>
+      </div>
+
+      <!-- Día de Cierre (Conditional) -->
+      <div class="form-group mb-3" *ngIf="instrumentForm.get('tipo')?.value === 'TARJETA_CREDITO'">
+        <label for="diaCierre" class="form-label">
+          Día de Cierre <span class="text-danger">*</span>
+        </label>
+        <input
+          id="diaCierre"
+          type="number"
+          class="form-control"
+          [class.is-invalid]="formErrors['diaCierre']?.length > 0"
+          formControlName="diaCierre"
+          min="1"
+          max="31"
+          placeholder="Ingrese un número entre 1 y 31"
+        />
+        <div class="invalid-feedback" *ngIf="formErrors['diaCierre']?.length > 0">
+          <div *ngFor="let error of formErrors['diaCierre']">{{ error }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="cancelAddForm()"
+        [disabled]="isSaving"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="saveInstrument()"
+        [disabled]="isSaving"
+      >
+        <span *ngIf="!isSaving">Guardar</span>
+        <span *ngIf="isSaving">
+          <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+          Guardando...
+        </span>
+      </button>
+    </div>
+  </form>
+
+  <!-- Modal Footer - List View -->
+  <div class="modal-footer" *ngIf="!showAddForm">
+    <button
+      type="button"
+      class="btn btn-secondary"
+      (click)="closeModal()"
+    >
+      Cerrar
+    </button>
+  </div>
+</ng-template>
+
+<!-- Button to trigger modal -->
+<button class="btn btn-sm btn-outline-primary" (click)="openModal()" [title]="'Ver medios financieros de ' + familyMember?.fullName">
+  <i class="fa-solid fa-wallet"></i>
+</button>
+
+
