@@ -1,1 +1,49 @@
-<p>start works!</p>
+<main class="member-home">
+  <div class="container">
+    <header class="welcome-header" *ngIf="selection">
+      <p class="eyebrow">Módulo usuario</p>
+      <h1>Bienvenido {{ selection.memberName }}</h1>
+      <p class="family-name">{{ selection.familyGroupName }}</p>
+    </header>
+
+    <section *ngIf="selection" class="row g-4" aria-label="Funciones disponibles">
+      <div class="col-12 col-md-6" *ngFor="let feature of features">
+        <article class="card feature-card h-100">
+          <div class="card-body d-flex flex-column">
+            <div class="feature-icon" aria-hidden="true">{{ feature.icon }}</div>
+            <h2 class="card-title">{{ feature.name }}</h2>
+            <p class="card-text">{{ feature.description }}</p>
+            <button
+              *ngIf="feature.action === 'income'; else expenseAction"
+              type="button"
+              class="btn btn-primary access-button mt-auto"
+              (click)="openIncomeRegistration()"
+            >
+              Ingresar
+            </button>
+            <ng-template #expenseAction>
+              <button
+                *ngIf="feature.action === 'expense'; else unavailableAction"
+                type="button"
+                class="btn btn-primary access-button mt-auto"
+                (click)="openExpenseRegistration()"
+              >
+                Ingresar
+              </button>
+            </ng-template>
+            <ng-template #unavailableAction>
+              <span class="btn btn-primary access-button mt-auto">Ingresar</span>
+            </ng-template>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <app-income-register *ngIf="selection" [memberId]="selection.memberId"></app-income-register>
+    <app-expense-register
+      *ngIf="selection"
+      [memberId]="selection.memberId"
+      [familyGroupId]="selection.familyGroupId"
+    ></app-expense-register>
+  </div>
+</main>

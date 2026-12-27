@@ -6,6 +6,11 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 
 La pantalla inicial (`/`) permite acceder a Administración (`/admin`) o Usuario (`/usuario`). Las páginas de destino son componentes iniciales; sus funcionalidades se implementarán en historias posteriores.
 
+Al seleccionar un integrante, el módulo Usuario consulta su contexto y lo guarda durante 24 horas en la cookie `sesion`. Si el contexto supera el límite de tamaño del navegador, se muestra un error. Como contiene datos personales y financieros, es accesible desde JavaScript y se envía al servidor, utilice HTTPS y no la considere una credencial de autenticación.
+
+Los formularios de ingresos y gastos muestran los medios financieros de esa sesión. Cuando un medio tiene fecha de cierre, el período financiero pasa al mes siguiente si la fecha de la operación es posterior al cierre.
+Para gastos familiares, los integrantes y sus porcentajes de participación iniciales también se obtienen de la sesión.
+
 ## Development server
 
 To start a local development server, run:

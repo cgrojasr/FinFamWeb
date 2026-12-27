@@ -3,7 +3,7 @@ import { provideRouter, Router, RouterOutlet } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 import { Start as AdministrationStart } from './administration/start/start';
-import { Start as MemberStart } from './member/start/start';
+import { Login as MemberLogin } from './member/login/login';
 
 describe('Access navigation', () => {
   beforeEach(async () => {
@@ -68,7 +68,7 @@ describe('Access navigation', () => {
 
   it.each([
     ['Ingresar como administrador', '/admin', AdministrationStart],
-    ['Ingresar como usuario', '/usuario', MemberStart],
+    ['Ingresar como usuario', '/usuario', MemberLogin],
   ])('navigates from the home page using %s', async (label, path, destination) => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);

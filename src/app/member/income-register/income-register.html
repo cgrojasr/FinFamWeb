@@ -1,0 +1,134 @@
+<ng-template #incomeModal>
+  <div class="modal-header">
+    <h1 class="modal-title fs-5">REGISTRAR INGRESO</h1>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Cerrar"
+      [disabled]="isSaving"
+      (click)="closeModal()"
+    ></button>
+  </div>
+
+  <form [formGroup]="incomeForm" (ngSubmit)="saveIncome()">
+    <div class="modal-body">
+      <div class="mb-3">
+        <label for="income-date" class="form-label"
+          >Fecha del Ingreso <span class="text-danger">*</span></label
+        >
+        <input
+          id="income-date"
+          type="date"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('fechaIngreso')"
+          formControlName="fechaIngreso"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('fechaIngreso')">
+          {{ getFieldError('fechaIngreso') }}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="income-instrument" class="form-label"
+          >Medio Financiero <span class="text-danger">*</span></label
+        >
+        <select
+          id="income-instrument"
+          class="form-select"
+          [class.is-invalid]="isFieldInvalid('medioFinancieroId')"
+          formControlName="medioFinancieroId"
+          [attr.aria-describedby]="
+            isFieldInvalid('medioFinancieroId') ? 'income-instrument-error' : null
+          "
+        >
+          <option value="">Seleccione un medio financiero</option>
+          <option *ngFor="let instrument of financialInstruments" [value]="instrument.id_miembro_medio">
+            {{ instrument.medio_nombre }}
+          </option>
+        </select>
+        <div
+          id="income-instrument-error"
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('medioFinancieroId')"
+        >
+          {{ getFieldError('medioFinancieroId') }}
+        </div>
+        <div
+          class="form-text"
+          *ngIf="financialInstruments.length === 0"
+        >
+          No hay medios financieros asociados a tu usuario.
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="income-concept" class="form-label"
+          >Concepto <span class="text-danger">*</span></label
+        >
+        <input
+          id="income-concept"
+          type="text"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('concepto')"
+          formControlName="concepto"
+          maxlength="200"
+          placeholder="Ej. Sueldo Octubre 2026"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('concepto')">
+          {{ getFieldError('concepto') }}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="income-amount" class="form-label"
+          >Monto <span class="text-danger">*</span></label
+        >
+        <input
+          id="income-amount"
+          type="number"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('monto')"
+          formControlName="monto"
+          min="0.01"
+          step="0.01"
+          placeholder="0.00"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('monto')">
+          {{ getFieldError('monto') }}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="income-period" class="form-label">Período Financiero</label>
+        <input
+          id="income-period"
+          type="text"
+          class="form-control"
+          [value]="financialPeriod"
+          readonly
+          aria-describedby="income-period-help"
+        />
+        <div id="income-period-help" class="form-text">
+          Se calcula automáticamente según la fecha y el medio financiero.
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closeModal()" [disabled]="isSaving">
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="isSaving || financialInstruments.length === 0"
+      >
+        <span *ngIf="!isSaving">Guardar</span>
+        <span *ngIf="isSaving">
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          Guardando...
+        </span>
+      </button>
+    </div>
+  </form>
+</ng-template>

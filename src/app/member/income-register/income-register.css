@@ -1,0 +1,19 @@
+:host {
+  display: contents;
+}
+
+.modal-body {
+  max-height: min(70vh, 42rem);
+  overflow-y: auto;
+}
+
+@media (max-width: 575.98px) {
+  .modal-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .modal-footer .btn {
+    width: 100%;
+  }
+}

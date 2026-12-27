@@ -1,0 +1,268 @@
+<ng-template #expenseModal>
+  <div class="modal-header">
+    <h1 class="modal-title fs-5">REGISTRAR GASTO</h1>
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Cerrar"
+      [disabled]="isSaving"
+      (click)="closeModal()"
+    ></button>
+  </div>
+
+  <form [formGroup]="expenseForm" (ngSubmit)="saveExpense()">
+    <div class="modal-body">
+      <fieldset class="mb-3">
+        <legend class="form-label fs-6">Tipo de Gasto <span class="text-danger">*</span></legend>
+        <div class="form-check form-check-inline">
+          <input
+            id="expense-type-personal"
+            class="form-check-input"
+            type="radio"
+            formControlName="tipoGasto"
+            value="PERSONAL"
+            (change)="onExpenseTypeChange()"
+          />
+          <label class="form-check-label" for="expense-type-personal">Personal</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input
+            id="expense-type-family"
+            class="form-check-input"
+            type="radio"
+            formControlName="tipoGasto"
+            value="FAMILIAR"
+            (change)="onExpenseTypeChange()"
+          />
+          <label class="form-check-label" for="expense-type-family">Familiar</label>
+        </div>
+      </fieldset>
+
+      <div class="mb-3">
+        <label for="expense-date" class="form-label">
+          Fecha del Gasto <span class="text-danger">*</span>
+        </label>
+        <input
+          id="expense-date"
+          type="date"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('fechaGasto')"
+          formControlName="fechaGasto"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('fechaGasto')">
+          {{ getFieldError('fechaGasto') }}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="expense-instrument" class="form-label">
+          Medio Financiero <span class="text-danger">*</span>
+        </label>
+        <select
+          id="expense-instrument"
+          class="form-select"
+          [class.is-invalid]="isFieldInvalid('medioFinancieroId')"
+          formControlName="medioFinancieroId"
+          [attr.aria-describedby]="
+            isFieldInvalid('medioFinancieroId') ? 'expense-instrument-error' : null
+          "
+        >
+          <option value="">Seleccione un medio financiero</option>
+          <option *ngFor="let instrument of financialInstruments" [value]="instrument.id_miembro_medio">
+            {{ instrument.medio_nombre }}
+          </option>
+        </select>
+        <div
+          id="expense-instrument-error"
+          class="invalid-feedback"
+          *ngIf="isFieldInvalid('medioFinancieroId')"
+        >
+          {{ getFieldError('medioFinancieroId') }}
+        </div>
+        <div
+          class="form-text"
+          *ngIf="financialInstruments.length === 0"
+        >
+          No hay medios financieros asociados a tu usuario.
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="expense-category" class="form-label">
+          Categoría <span class="text-danger">*</span>
+        </label>
+        <select
+          id="expense-category"
+          class="form-select"
+          [class.is-invalid]="isFieldInvalid('categoria')"
+          formControlName="categoria"
+        >
+          <option value="">Seleccione una categoría</option>
+          <option *ngFor="let category of expenseCategories" [value]="category">
+            {{ category }}
+          </option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('categoria')">
+          {{ getFieldError('categoria') }}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="expense-concept" class="form-label">
+          Concepto <span class="text-danger">*</span>
+        </label>
+        <input
+          id="expense-concept"
+          type="text"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('concepto')"
+          formControlName="concepto"
+          maxlength="200"
+          placeholder="Ej. Compra de supermercado"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('concepto')">
+          {{ getFieldError('concepto') }}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="expense-amount" class="form-label">
+          Monto <span class="text-danger">*</span>
+        </label>
+        <input
+          id="expense-amount"
+          type="number"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('monto')"
+          formControlName="monto"
+          min="0.01"
+          step="0.01"
+          placeholder="0.00"
+        />
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('monto')">
+          {{ getFieldError('monto') }}
+        </div>
+      </div>
+
+      <div class="row align-items-center g-3 mb-3">
+        <div class="col">
+          <div class="form-check">
+            <input
+              id="expense-installments"
+              type="checkbox"
+              class="form-check-input"
+              formControlName="compraEnCuotas"
+              (change)="onInstallmentsChange()"
+            />
+            <label class="form-check-label" for="expense-installments">
+              ¿Compra realizada en cuotas?
+            </label>
+          </div>
+        </div>
+        <div class="col" *ngIf="expenseForm.controls['compraEnCuotas'].value">
+          <label for="expense-installment-count" class="form-label">
+            Cantidad de Cuotas <span class="text-danger">*</span>
+          </label>
+          <input
+            id="expense-installment-count"
+            type="number"
+            class="form-control"
+            [class.is-invalid]="isFieldInvalid('cantidadCuotas')"
+            formControlName="cantidadCuotas"
+            min="1"
+            step="1"
+            placeholder="Ej. 12"
+          />
+          <div class="invalid-feedback" *ngIf="isFieldInvalid('cantidadCuotas')">
+            {{ getFieldError('cantidadCuotas') }}
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="expense-period" class="form-label">Período Financiero</label>
+        <input
+          id="expense-period"
+          type="text"
+          class="form-control"
+          [value]="financialPeriod"
+          readonly
+          aria-describedby="expense-period-help"
+        />
+        <div id="expense-period-help" class="form-text">
+          Se calcula automáticamente según la fecha y el medio financiero.
+        </div>
+      </div>
+
+      <section
+        *ngIf="expenseForm.controls['tipoGasto'].value === 'FAMILIAR'"
+        class="distribution-section"
+        aria-labelledby="expense-distribution-heading"
+      >
+        <h2 id="expense-distribution-heading" class="h6">Distribución del gasto familiar</h2>
+        <div
+          class="alert alert-warning py-2"
+          *ngIf="!familyMembersError && activeFamilyMembers.length === 0"
+          role="status"
+        >
+          No hay integrantes disponibles para distribuir el gasto.
+        </div>
+        <div class="table-responsive" *ngIf="activeFamilyMembers.length > 0">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Integrante</th>
+                <th scope="col">Participación (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let member of activeFamilyMembers; let index = index">
+                <th scope="row">{{ member.miembro_nombre }}</th>
+                <td>
+                  <input
+                    class="form-control form-control-sm percentage-input"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    [attr.aria-label]="'Porcentaje de participación de ' + member.miembro_nombre"
+                    [formControl]="distribution.at(index)"
+                  />
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total Participación</th>
+                <td [class.text-danger]="totalParticipation !== 100">{{ totalParticipation }}%</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="text-danger small" *ngIf="distributionError" role="alert">
+          La distribución debe sumar exactamente 100%
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="closeModal()" [disabled]="isSaving">
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="
+          isSaving ||
+          financialInstruments.length === 0
+        "
+      >
+        <span *ngIf="!isSaving">Guardar</span>
+        <span *ngIf="isSaving">
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          Guardando...
+        </span>
+      </button>
+    </div>
+  </form>
+</ng-template>

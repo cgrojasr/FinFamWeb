@@ -65,7 +65,8 @@
               "buildTarget": "FinFamWeb:build:production"
             },
             "development": {
-              "buildTarget": "FinFamWeb:build:development"
+              "buildTarget": "FinFamWeb:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"
